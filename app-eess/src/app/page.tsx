@@ -6,7 +6,11 @@ import Image from "next/image";
 
 import Link from "next/link";
 
-export default function Home() {
+import { createClient } from "@/lib/supabase/client";
+
+import { useRouter } from "next/navigation";
+
+export default function Home() {const router = useRouter();
 
   const [correo, setCorreo] = useState("");
 
@@ -14,23 +18,30 @@ export default function Home() {
 
   const [mensaje, setMensaje] = useState("");
 
-  function iniciarSesion(evento: React.FormEvent<HTMLFormElement>) {
+async function iniciarSesion(evento: React.FormEvent<HTMLFormElement>) {
+  evento.preventDefault();
 
-    evento.preventDefault();
-
-    if (!correo.trim() || !contrasena) {
-
-      setMensaje("Correo o contraseña no válidos");
-
-      return;
-
-    }
-
-    // La autenticación real se conectará posteriormente con Supabase.
-
-    setMensaje("El inicio de sesión todavía no está disponible.");
-
+  if (!correo.trim() || !contrasena) {
+    setMensaje("Correo o contraseña no válidos");
+    return;
   }
+
+  setMensaje("");
+
+  const supabase = createClient();
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: correo.trim().toLowerCase(),
+    password: contrasena,
+  });
+
+  if (error) {
+    setMensaje("Correo o contraseña no válidos");
+    return;
+  }
+
+  router.push("/prueba-sesion");
+}
 
   return (
 

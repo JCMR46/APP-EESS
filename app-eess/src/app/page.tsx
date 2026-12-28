@@ -40,7 +40,7 @@ async function iniciarSesion(evento: React.FormEvent<HTMLFormElement>) {
     return;
   }
 
-  router.push("/prueba-sesion");
+  router.push("/seleccionar-estacion");
 }
 
   return (
